@@ -63,11 +63,11 @@ final class Sync {
 		$post_id = wp_insert_post(
 			wp_slash(
 				array(
-				'post_type'    => Post_Type::NAME,
-				'post_status'  => 'draft',
-				'post_title'   => $event['name'],
-				'post_content' => Event_Mapper::clean_description( $event['description'] ),
-				'post_excerpt' => $event['summary'],
+					'post_type'    => Post_Type::NAME,
+					'post_status'  => 'draft',
+					'post_title'   => $event['name'],
+					'post_content' => Event_Mapper::clean_description( $event['description'] ),
+					'post_excerpt' => $event['summary'],
 				)
 			),
 			true
