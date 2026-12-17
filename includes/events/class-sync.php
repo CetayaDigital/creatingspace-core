@@ -77,10 +77,7 @@ final class Sync {
 		}
 
 		self::write( $post_id, $event, $canonical );
-
-		if ( '' !== $event['summary'] && '' === (string) get_post_meta( $post_id, '_seopress_titles_desc', true ) ) {
-			update_post_meta( $post_id, '_seopress_titles_desc', sanitize_text_field( $event['summary'] ) );
-		}
+		self::seed_website_fields( $post_id, (string) $event['summary'] );
 
 		return (int) $post_id;
 	}
@@ -122,7 +119,55 @@ final class Sync {
 			delete_post_meta( $post_id, '_cre_ts_last_error' );
 		}
 
+		self::seed_website_fields( $post_id, (string) $event['summary'] );
+
 		return $changed;
+	}
+
+	/**
+	 * Which website-only fields to fill from the TheraSaaS summary: only empty ones,
+	 * so text someone has written is never replaced.
+	 *
+	 * @return array<string,string> 'excerpt' and/or 'seo_desc' => value.
+	 */
+	public static function fields_to_seed( string $excerpt, string $seo_desc, string $summary ): array {
+		$summary = trim( $summary );
+		if ( '' === $summary ) {
+			return array();
+		}
+		$out = array();
+		if ( '' === trim( $excerpt ) ) {
+			$out['excerpt'] = $summary;
+		}
+		if ( '' === trim( $seo_desc ) ) {
+			$out['seo_desc'] = $summary;
+		}
+		return $out;
+	}
+
+	/**
+	 * Fill an empty excerpt (the card subhead) and SEOPress description from the summary,
+	 * whichever way the event was created (import screen, or a link pasted into the meta box).
+	 */
+	private static function seed_website_fields( int $post_id, string $summary ): void {
+		$seed = self::fields_to_seed(
+			(string) get_post_field( 'post_excerpt', $post_id ),
+			(string) get_post_meta( $post_id, '_seopress_titles_desc', true ),
+			$summary
+		);
+		if ( isset( $seed['excerpt'] ) ) {
+			wp_update_post(
+				wp_slash(
+					array(
+						'ID'           => $post_id,
+						'post_excerpt' => sanitize_text_field( $seed['excerpt'] ),
+					)
+				)
+			);
+		}
+		if ( isset( $seed['seo_desc'] ) ) {
+			update_post_meta( $post_id, '_seopress_titles_desc', wp_slash( sanitize_text_field( $seed['seo_desc'] ) ) );
+		}
 	}
 
 	/**

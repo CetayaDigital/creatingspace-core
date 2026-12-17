@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (2026-12-17)
+
+- Every sync fills an empty excerpt (the card subhead) and an empty SEOPress description from the TheraSaaS summary, whichever way the event was created. Text someone has written is never replaced.
+
 ## 0.1.1 (2026-12-17)
 
 - Event type is chosen with radio buttons on the event screen (one type, existing types only, or None) instead of the free-text tag box. Quick Edit no longer shows the tag field.

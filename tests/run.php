@@ -36,6 +36,7 @@ namespace {
 	require $root . '/includes/breakdance/dynamic-fields.php';
 	require $root . '/includes/events/class-post-type.php';
 	require $root . '/includes/events/class-term-box.php';
+	require $root . '/includes/events/class-sync.php';
 
 	use CreatingSpace\Core\Events\Event_Mapper;
 	use CreatingSpace\Core\Events\Format;
@@ -219,6 +220,14 @@ namespace {
 	eq( 'no term selects None', 0, $tb::selected_id( array() ) );
 	eq( 'first term selected', 81, $tb::selected_id( array( 81, 36 ) ) );
 	eq( 'numeric string id', 36, $tb::selected_id( array( '36' ) ) );
+
+	echo "\nWebsite fields seeded from the summary\n";
+	$sy = \CreatingSpace\Core\Events\Sync::class;
+	eq( 'both empty: both filled', array( 'excerpt' => 'Sub', 'seo_desc' => 'Sub' ), $sy::fields_to_seed( '', '', ' Sub ' ) );
+	eq( 'written excerpt kept', array( 'seo_desc' => 'Sub' ), $sy::fields_to_seed( 'Mine', '', 'Sub' ) );
+	eq( 'written SEO kept', array( 'excerpt' => 'Sub' ), $sy::fields_to_seed( '  ', 'Mine', 'Sub' ) );
+	eq( 'nothing to fill', array(), $sy::fields_to_seed( 'A', 'B', 'Sub' ) );
+	eq( 'no summary: nothing', array(), $sy::fields_to_seed( '', '', '' ) );
 
 	echo "\n$count checks, $failures failed\n";
 	exit( $failures ? 1 : 0 );
