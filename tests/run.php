@@ -34,6 +34,8 @@ namespace {
 	require $root . '/includes/events/class-event-mapper.php';
 	require $root . '/includes/events/class-format.php';
 	require $root . '/includes/breakdance/dynamic-fields.php';
+	require $root . '/includes/events/class-post-type.php';
+	require $root . '/includes/events/class-term-box.php';
 
 	use CreatingSpace\Core\Events\Event_Mapper;
 	use CreatingSpace\Core\Events\Format;
@@ -205,6 +207,18 @@ namespace {
 	}
 	eq( 'unique slugs', count( $slugs ), count( array_unique( $slugs ) ) );
 	check( 'booking link returns url', in_array( 'url', ( new \CreatingSpace\Core\Breakdance\Event_Booking_Url_Field() )->returnTypes(), true ) );
+
+	echo "\nEvent type radios\n";
+	$tb = \CreatingSpace\Core\Events\Term_Box::class;
+	$a  = $tb::filter_args( array( 'hierarchical' => false ), 'event-type' );
+	eq( 'radio callback set', array( $tb, 'render' ), $a['meta_box_cb'] );
+	eq( 'ids sanitised as checkboxes', 'taxonomy_meta_box_sanitize_cb_checkboxes', $a['meta_box_sanitize_cb'] );
+	eq( 'no quick-edit tag field', false, $a['show_in_quick_edit'] );
+	eq( 'other args kept', false, $a['hierarchical'] );
+	eq( 'other taxonomies untouched', array( 'x' => 1 ), $tb::filter_args( array( 'x' => 1 ), 'category' ) );
+	eq( 'no term selects None', 0, $tb::selected_id( array() ) );
+	eq( 'first term selected', 81, $tb::selected_id( array( 81, 36 ) ) );
+	eq( 'numeric string id', 36, $tb::selected_id( array( '36' ) ) );
 
 	echo "\n$count checks, $failures failed\n";
 	exit( $failures ? 1 : 0 );

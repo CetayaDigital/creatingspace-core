@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (2026-12-17)
+
+- Event type is chosen with radio buttons on the event screen (one type, existing types only, or None) instead of the free-text tag box. Quick Edit no longer shows the tag field.
+
 ## 0.1.0 (2026-12-17)
 
 - Events from TheraSaaS: post type `cre_event` (`/events/`), created from a TheraSaaS event link and kept in sync daily or on Refresh now.

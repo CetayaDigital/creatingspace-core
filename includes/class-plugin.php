@@ -20,6 +20,7 @@ final class Plugin {
 		require_once $dir . '/events/class-event-mapper.php';
 		require_once $dir . '/events/class-format.php';
 		require_once $dir . '/events/class-post-type.php';
+		require_once $dir . '/events/class-term-box.php';
 		require_once $dir . '/events/class-sync.php';
 		require_once $dir . '/events/class-query.php';
 		require_once $dir . '/events/class-admin.php';
@@ -32,6 +33,7 @@ final class Plugin {
 		self::load_files();
 
 		Events\Post_Type::register_hooks();
+		Events\Term_Box::register_hooks();
 		Events\Sync::register_hooks();
 		Events\Query::register_hooks();
 		Events\Shortcodes::register_hooks();
